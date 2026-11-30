@@ -6,6 +6,9 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+### API: filesystem
+- Export the `filesystem.getOpenedFiles()` function.
+
 ## v6.10.0
 
 ### API: computer
