@@ -2,6 +2,7 @@ import * as events from '../browser/events';
 import { base64ToBytesArray } from '../helpers';
 
 let ws;
+let warnedBeforeInit = false;
 const nativeCalls = {};
 const offlineMessageQueue = [];
 const extensionMessageQueue = {}
@@ -21,6 +22,10 @@ export function sendMessage(method: string, data?: any): Promise<any> {
 
         if(ws?.readyState != WebSocket.OPEN) {
             sendWhenReady({method, data, resolve, reject});
+            if(!ws && !warnedBeforeInit) {
+                warnedBeforeInit = true;
+                console.warn('Neutralinojs: Native API calls are queued until you call Neutralino.init() and the connection is ready.');
+            }
             return;
         }
 

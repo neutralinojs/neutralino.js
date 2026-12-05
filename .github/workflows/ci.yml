@@ -23,6 +23,7 @@ jobs:
                   cache: 'npm'
             - run: npm ci
             - run: npm run build
+            - run: node --test test/pre-init.test.cjs
             - run: |
                   echo "Generated files:"
                   ls ./dist

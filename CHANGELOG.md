@@ -6,6 +6,8 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+- Warn once when a native API call is queued before `Neutralino.init()`.
+
 ## v6.11.0
 
 ### API: filesystem
