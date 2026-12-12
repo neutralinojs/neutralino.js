@@ -6,6 +6,9 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+### TypeScript
+- Add `NE_FS_SCOPERR` and `NE_OS_CMDNALW` error codes to the `ErrorCode` type to match the C++ v6.11.0 backend.
+
 ## v6.11.0
 
 ### API: filesystem

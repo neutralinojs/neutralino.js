@@ -17,11 +17,13 @@ export type ErrorCode =
     'NE_FS_NOWATID' |
     'NE_FS_REMVERR' |
     'NE_FS_RMDIRER' |
+    'NE_FS_SCOPERR' |
     'NE_FS_UNLCWAT' |
     'NE_FS_UNLSTPR' |
     'NE_FS_UNLTFOP' |
     'NE_FS_UNLTOUP' |
     // OS
+    'NE_OS_CMDNALW' |
     'NE_OS_INVKNPT' |
     'NE_OS_INVMSGA' |
     'NE_OS_INVNOTA' |
