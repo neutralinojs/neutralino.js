@@ -55,7 +55,14 @@ export function install(): Promise<void> {
 
         try {
             const response = await fetch(manifest.resourcesURL);
+            // A partial response is successful HTTP, but cannot replace the full bundle.
+            if(!response.ok || response.status === 206) {
+                throw new globalThis.Error('Failed to download the complete resource bundle');
+            }
             const resourcesBuffer = await response.arrayBuffer();
+            if(!resourcesBuffer.byteLength) {
+                throw new globalThis.Error('Empty resource bundle');
+            }
             await filesystem.writeBinaryFile(window.NL_PATH + "/resources.neu", resourcesBuffer);
 
             resolve({
