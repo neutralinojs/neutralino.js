@@ -164,19 +164,23 @@ export function setDraggableRegion(
             draggableRegions.add(draggableRegion);
             draggableListeners.set(draggableRegion, listener);
 
+            function assertActive() {
+                if (draggableListeners.get(draggableRegion) !== listener) {
+                    throw {
+                        code: 'NE_WD_NOTDRRE',
+                        message:
+                            'These exclusions belong to a draggable region that was deactivated.',
+                    };
+                }
+            }
+
             const exclusionControls = {
                 add(
                     ...elements: Array<
                         string | HTMLElement | Array<string | HTMLElement>
                     >
                 ) {
-                    if (!draggableRegions.has(draggableRegion)) {
-                        throw {
-                            code: 'NE_WD_NOTDRRE',
-                            message:
-                                'DOM element is no longer an active draggable region. You likely called unsetDraggableRegion on this element too early!',
-                        };
-                    }
+                    assertActive();
 
                     let set = draggableExclusions.get(draggableRegion);
                     if (!set) {
@@ -193,13 +197,7 @@ export function setDraggableRegion(
                         string | HTMLElement | Array<string | HTMLElement>
                     >
                 ) {
-                    if (!draggableRegions.has(draggableRegion)) {
-                        throw {
-                            code: 'NE_WD_NOTDRRE',
-                            message:
-                                'DOM element is no longer an active draggable region. You likely called unsetDraggableRegion on this element too early!',
-                        };
-                    }
+                    assertActive();
 
                     const set = draggableExclusions.get(draggableRegion);
                     if (!set) return;
@@ -209,13 +207,7 @@ export function setDraggableRegion(
                 },
 
                 removeAll() {
-                    if (!draggableRegions.has(draggableRegion)) {
-                        throw {
-                            code: 'NE_WD_NOTDRRE',
-                            message:
-                                'DOM element is no longer an active draggable region. You likely called unsetDraggableRegion on this element too early!',
-                        };
-                    }
+                    assertActive();
 
                     draggableExclusions.delete(draggableRegion);
                 },
