@@ -313,7 +313,9 @@ export function create(url: string, options?: WindowOptions): Promise<void> {
         function normalize(arg: any) {
             if (typeof arg != 'string') return arg;
             arg = arg.trim();
-            if (arg.includes(' ')) {
+            // Quote values that contain spaces or shell control characters
+            // (e.g. & in URL query strings), since the command runs in a shell
+            if (/[\s&|;<>()^]/.test(arg)) {
                 arg = `"${arg}"`;
             }
             return arg;
