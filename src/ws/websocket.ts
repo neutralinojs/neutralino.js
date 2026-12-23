@@ -5,15 +5,23 @@ let ws;
 const nativeCalls = {};
 const offlineMessageQueue = [];
 const extensionMessageQueue = {}
+let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+let reconnectAttempts = 0;
+let reconnectDisabled = false;
 
 export function init() {
     initAuth();
+    reconnectDisabled = false;
+    connect();
+    registerLibraryEvents();
+}
+
+function connect() {
     const connectToken: string = getAuthToken().split('.')[1];
     const hostname: string = (window.NL_GINJECTED || window.NL_CINJECTED) ? 
                             '127.0.0.1' : window.location.hostname;
     ws = new WebSocket(`ws://${hostname}:${window.NL_PORT}?connectToken=${connectToken}`);
-    registerLibraryEvents();
-    registerSocketEvents();
+    registerSocketEvents(ws);
 }
 
 export function sendMessage(method: string, data?: any): Promise<any> {
@@ -82,8 +90,8 @@ function registerLibraryEvents() {
     });
 }
 
-function registerSocketEvents() {
-    ws.addEventListener('message', (event) => {
+function registerSocketEvents(socket: WebSocket) {
+    socket.addEventListener('message', (event) => {
         const message = JSON.parse(event.data);
 
         if(message.id && message.id in nativeCalls) {
@@ -111,21 +119,49 @@ function registerSocketEvents() {
         }
     });
 
-    ws.addEventListener('open', async (event) => {
+    socket.addEventListener('open', async () => {
+        reconnectAttempts = 0;
+        if(reconnectTimer) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = undefined;
+        }
         events.dispatch('ready');
     });
 
-    ws.addEventListener('close', async (event) => {
+    socket.addEventListener('close', () => {
         const error = {
             code: 'NE_CL_NSEROFF',
             message: 'Neutralino server is offline. Try restarting the application'
         };
         events.dispatch('serverOffline', error);
+        rejectPendingCalls(error);
+        if(!reconnectDisabled && socket === ws) {
+            scheduleReconnect();
+        }
     });
 
-    ws.addEventListener('error', async (event) => {
-        handleConnectError();
+    socket.addEventListener('error', () => {
+        // Browsers follow an error event with close; reconnect from the close handler.
     });
+}
+
+function scheduleReconnect() {
+    if(reconnectTimer || reconnectDisabled) return;
+    const delay = Math.min(500 * (2 ** reconnectAttempts), 10000);
+    reconnectAttempts++;
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = undefined;
+        if(!reconnectDisabled && ws?.readyState !== WebSocket.OPEN) {
+            connect();
+        }
+    }, delay);
+}
+
+function rejectPendingCalls(error: any) {
+    for(const id of Object.keys(nativeCalls)) {
+        nativeCalls[id].reject(error);
+        delete nativeCalls[id];
+    }
 }
 
 async function processQueue(messageQueue: any[]) {
@@ -149,17 +185,15 @@ function renderFatalError(code: string, message: string) {
 }
 
 function handleNativeMethodTokenError() {
+    reconnectDisabled = true;
+    if(reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = undefined;
+    }
     ws.close();
     renderFatalError(
         'NE_RT_INVTOKN',
         'Neutralinojs application cannot execute native methods since <code>NL_TOKEN</code> is invalid.'
-    );
-}
-
-function handleConnectError() {
-    renderFatalError(
-        'NE_CL_IVCTOKN',
-        'Neutralinojs application cannot connect with the framework core using <code>NL_TOKEN</code>.'
     );
 }
 
