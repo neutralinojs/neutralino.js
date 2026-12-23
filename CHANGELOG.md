@@ -6,6 +6,9 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+### TypeScript
+- Correct `computer.getDisks()` to return an array of disks.
+
 ## v6.11.0
 
 ### API: filesystem
