@@ -6,6 +6,9 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+### Bugfixes/improvements
+- Reconnect the client WebSocket automatically after temporary server disconnects, such as when resuming from sleep.
+
 ## v6.11.0
 
 ### API: filesystem
