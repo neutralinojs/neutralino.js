@@ -2,7 +2,8 @@
     "compilerOptions": {
         "target": "ESNext",
         "module": "ESNext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
+        "rootDir": "./src",
         "declarationDir": "./dist/declarations/",
         "noImplicitAny": false,
         "allowJs": false,
