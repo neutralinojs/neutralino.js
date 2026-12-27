@@ -69,3 +69,20 @@ export function arrayBufferToBase64(data: ArrayBuffer): string {
 
     return window.btoa(chunks.join(''));
 }
+
+export function normalizeElements(inputs: any[]): HTMLElement[] {
+    const result: HTMLElement[] = [];
+
+    for (const input of inputs) {
+        const items = Array.isArray(input) ? input : [input];
+        for (const item of items) {
+            const el =
+                item instanceof HTMLElement
+                    ? item
+                    : document.getElementById(item);
+            if (el) result.push(el);
+        }
+    }
+
+    return result;
+}
