@@ -6,6 +6,9 @@ rename `Unreleased` topic with the new version tag. Finally, create a new `Unrel
 
 ## Unreleased
 
+### Bugfixes/improvements
+- Fix `window.setSize()` and `extensions.dispatch()` never settling when their internal `window.getSize` or `extensions.getStats` call fails.
+
 ## v6.11.0
 
 ### API: filesystem

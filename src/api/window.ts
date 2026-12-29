@@ -273,20 +273,12 @@ export function unsetDraggableRegion(
     });
 }
 
-export function setSize(options: WindowSizeOptions): Promise<void> {
-    return new Promise(async (resolve: any, reject: any) => {
-        let sizeOptions = await getSize();
+export async function setSize(options: WindowSizeOptions): Promise<void> {
+    const sizeOptions = await getSize();
 
-        options = { ...sizeOptions, ...options }; // merge prioritizing options arg
+    options = { ...sizeOptions, ...options }; // merge prioritizing options arg
 
-        sendMessage('window.setSize', options)
-            .then((response: any) => {
-                resolve(response);
-            })
-            .catch((error: any) => {
-                reject(error);
-            });
-    });
+    return sendMessage('window.setSize', options);
 }
 
 export function getSize(): Promise<WindowSizeOptions> {
