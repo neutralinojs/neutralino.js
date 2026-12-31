@@ -10,24 +10,21 @@ export function killProcess(): Promise<void> {
     return sendMessage('app.killProcess');
 };
 
-export function restartProcess(options?: RestartOptions): Promise<void> {
-    return new Promise(async (resolve: () => void) => {
-        let command = window.NL_ARGS.reduce((acc: string, arg: string) => {
-            if(arg.includes(' ')) {
-                arg = `"${arg}"`
-            }
-            acc += ' ' + arg;
-            return acc;
-        }, '');
-
-        if(options?.args) {
-            command += ' ' + options.args;
+export async function restartProcess(options?: RestartOptions): Promise<void> {
+    let command = window.NL_ARGS.reduce((acc: string, arg: string) => {
+        if(arg.includes(' ')) {
+            arg = `"${arg}"`
         }
+        acc += ' ' + arg;
+        return acc;
+    }, '');
 
-        await os.execCommand(command, {background: true});
-        exit();
-        resolve();
-    });
+    if(options?.args) {
+        command += ' ' + options.args;
+    }
+
+    await os.execCommand(command, {background: true});
+    exit();
 };
 
 export function getConfig(): Promise<any> {
