@@ -368,3 +368,11 @@ export function setMainMenu(options: WindowMenu): Promise<void> {
 export function print(): Promise<void> {
     return sendMessage('window.print');
 };
+
+export function setScale(scale: number): Promise<void> {
+    return sendMessage('window.setScale', { scale });
+};
+
+export function getScale(): Promise<void> {
+    return sendMessage('window.getScale');
+};
