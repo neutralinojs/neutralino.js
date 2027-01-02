@@ -373,6 +373,6 @@ export function setScale(scale: number): Promise<void> {
     return sendMessage('window.setScale', { scale });
 };
 
-export function getScale(): Promise<void> {
+export function getScale(): Promise<number> {
     return sendMessage('window.getScale');
 };
